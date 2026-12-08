@@ -146,6 +146,54 @@ class Model extends CommonDBTM
         ]);
     }
 
+    /**
+     * Mapping proposed for a sample file: one entry per column, fields guessed from the header.
+     * @param list<string> $headers
+     * @param list<string> $first first data row (shown as an example in the mapping tab)
+     */
+    public static function mappingFromFile(array $headers, array $first, string $type): array
+    {
+        $suggest = Mapper::suggest($headers, FieldCatalog::forItemtype($type));
+        $mapping = [];
+        foreach ($headers as $i => $h) {
+            $mapping[] = [
+                'header' => $h, 'table' => 'main', 'field' => $suggest[$i]['field'], 'is_key' => $suggest[$i]['is_key'],
+                'sample' => mb_substr((string) ($first[$i] ?? ''), 0, 80),
+            ];
+        }
+        return $mapping;
+    }
+
+    /** The mapping tab's form applied to the current mapping; only known tables/fields are kept. */
+    public static function mappingFromPost(array $mapping, array $catalogs, array $post): array
+    {
+        foreach ($mapping as $i => &$m) {
+            $table = (string) ($post['table'][$i] ?? '');
+            $field = (string) ($post['field'][$i] ?? '');
+            $on    = isset($catalogs[$table]['fields'][$field]);
+            $m['table']  = $on ? $table : 'main'; // ('sample' stays as it was)
+            $m['field']  = $on ? $field : '';
+            $m['is_key'] = $on && $table === 'main' && !empty($post['is_key'][$i]);
+        }
+        unset($m);
+        return $mapping;
+    }
+
+    /** The "additional information" form as the list of fixed values. */
+    public static function infosFromPost(array $catalogs, array $post): array
+    {
+        $infos = [];
+        foreach ($post['info_field'] ?? [] as $i => $field) {
+            $table = (string) ($post['info_table'][$i] ?? '');
+            $value = trim((string) ($post['info_value'][$i] ?? ''));
+            if (!empty($post['info_delete'][$i]) || $value === '' || !isset($catalogs[$table]['fields'][$field])) {
+                continue;
+            }
+            $infos[] = ['table' => $table, 'field' => (string) $field, 'value' => $value];
+        }
+        return $infos;
+    }
+
     /** Fixed values applied to every row (the "Additional information" tab). @return list<array{table:string,field:string,value:string}> */
     public function getInfos(): array
     {
@@ -235,17 +283,34 @@ class Model extends CommonDBTM
         return $this->checkInput($input);
     }
 
-    /** Private models can only be opened by their owner. */
+    /** A private model belongs to its owner alone: nobody else views, edits or deletes it. */
+    private function isForeignPrivate(): bool
+    {
+        return (bool) ($this->fields['is_private'] ?? 0)
+            && (int) ($this->fields['users_id'] ?? 0) !== (int) Session::getLoginUserID();
+    }
+
     public function canViewItem(): bool
     {
-        if (($this->fields['is_private'] ?? 0) && (int) $this->fields['users_id'] !== (int) Session::getLoginUserID()) {
-            return false;
-        }
-        return parent::canViewItem();
+        return !$this->isForeignPrivate() && parent::canViewItem();
+    }
+
+    public function canUpdateItem(): bool
+    {
+        return !$this->isForeignPrivate() && parent::canUpdateItem();
+    }
+
+    public function canPurgeItem(): bool
+    {
+        return !$this->isForeignPrivate() && parent::canPurgeItem();
     }
 
     public function prepareInputForUpdate($input)
     {
+        unset($input['users_id']); // ownership is set at creation only
+        if ((int) ($this->fields['users_id'] ?? 0) !== (int) Session::getLoginUserID()) {
+            unset($input['is_private']); // only the owner can make a model private
+        }
         // Once a file is mapped the type of data cannot change (same rule as Data Injection).
         if (isset($input['itemtype']) && ($this->fields['step'] ?? 1) > self::STEP_INITIAL) {
             unset($input['itemtype']);
@@ -255,6 +320,11 @@ class Model extends CommonDBTM
 
     private function checkInput(array $input): array|false
     {
+        // can() does not look at a NEW entity: nobody may put a model where they have no access.
+        if (isset($input['entities_id']) && !Session::haveAccessToEntity((int) $input['entities_id'])) {
+            Session::addMessageAfterRedirect(__('You have no access to this entity', 'bulkinjection'), false, ERROR);
+            return false;
+        }
         if (isset($input['itemtype']) && !Registry::isSupported($input['itemtype'])) {
             Session::addMessageAfterRedirect(__('Unsupported item type', 'bulkinjection'), false, ERROR);
             return false;

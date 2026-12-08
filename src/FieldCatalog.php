@@ -23,6 +23,12 @@ final class FieldCatalog
         'cookie_token', 'cookie_token_date', 'personal_token', 'personal_token_date', 'user_dn', 'sync_field',
     ];
 
+    /** User columns that control authentication or privileges: managed in GLPI, never through an import. */
+    private const USER_SENSITIVE = [
+        'password', 'authtype', 'auths_id', 'is_active', 'profiles_id', 'entities_id',
+        'begin_date', 'end_date', 'is_deleted_ldap',
+    ];
+
     /** @var array<string, array<string, array>> */
     private static array $cache = [];
 
@@ -91,18 +97,17 @@ final class FieldCatalog
 
         $fields += CustomAssets::customFields($itemtype);
 
-        if ($item instanceof \User) {
-            $fields['password'] = [
-                'name' => 'password', 'label' => __('Password'), 'kind' => 'string', 'dropdown' => null, 'maxlen' => null,
-            ];
-        }
-
         // Entity: always offered when the type is entity-aware (resolved by completename).
-        if ($item->isEntityAssign()) {
+        // (Users are the exception: their entities_id is a default entity tied to their authorizations.)
+        if ($item->isEntityAssign() && !($item instanceof \User)) {
             $fields['entities_id'] = [
                 'name' => 'entities_id', 'label' => __('Entity'), 'kind' => 'dropdown',
                 'dropdown' => 'Entity', 'maxlen' => null,
             ];
+        }
+
+        if ($item instanceof \User) {
+            $fields = array_diff_key($fields, array_flip(self::USER_SENSITIVE));
         }
 
         uasort($fields, static fn($a, $b) => strcasecmp($a['label'], $b['label']));

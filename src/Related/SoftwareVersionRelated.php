@@ -71,13 +71,10 @@ final class SoftwareVersionRelated extends AbstractRelated
             if (!$ctx->option('can_add_dropdown')) {
                 throw new RowException(sprintf(__('Software "%s" not found (creation of missing values is off)', 'bulkinjection'), $name));
             }
-            $swId = (int) $sw->add(array_filter([
+            $swId = $this->addChecked($sw, array_filter([
                 'name' => $name, 'entities_id' => $entity, 'is_recursive' => 1,
                 'manufacturers_id' => $values['manufacturers_id'] ?? null,
-            ], static fn($v) => $v !== null));
-            if (!$swId) {
-                throw new RowException($ctx->drainMessages() ?: 'Software: creation refused');
-            }
+            ], static fn($v) => $v !== null), $ctx);
         }
 
         $svId = 0;
@@ -90,10 +87,7 @@ final class SoftwareVersionRelated extends AbstractRelated
                 if (!$ctx->option('can_add_dropdown')) {
                     throw new RowException(sprintf(__('Version "%s" not found (creation of missing values is off)', 'bulkinjection'), $version));
                 }
-                $svId = (int) $sv->add(['softwares_id' => $swId, 'name' => $version, 'entities_id' => $entity]);
-                if (!$svId) {
-                    throw new RowException($ctx->drainMessages() ?: 'SoftwareVersion: creation refused');
-                }
+                $svId = $this->addChecked($sv, ['softwares_id' => $swId, 'name' => $version, 'entities_id' => $entity], $ctx);
             }
         }
         if (!$svId) {

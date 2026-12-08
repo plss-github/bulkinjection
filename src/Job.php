@@ -9,6 +9,8 @@ use GlpiPlugin\Bulkinjection\Reader\XlsxConverter;
 final class Job
 {
     private const KEY = 'plugin_bulkinjection_jobs';
+    public const MAX_BYTES = 20 << 20; // upload size
+    public const MAX_ROWS  = 100000;
 
     public static function create(string $tmpFile, string $originalName, array $state): string
     {
@@ -25,18 +27,27 @@ final class Job
             throw new \RuntimeException('Cannot store the uploaded file');
         }
         // Spreadsheets become CSV now, once; every later batch reads plain CSV.
-        if (in_array($ext, ['xlsx', 'xls', 'ods'], true)) {
-            $csv = "$dir/$token.csv";
-            try {
-                XlsxConverter::toCsv($path, $csv);
-            } finally {
-                @unlink($path);
+        try {
+            if (in_array($ext, ['xlsx', 'xls', 'ods'], true)) {
+                $csv = "$dir/$token.csv";
+                try {
+                    XlsxConverter::toCsv($path, $csv, 5000, self::MAX_ROWS + 1); // +1: header
+                } finally {
+                    @unlink($path);
+                }
+                $path = $csv;
+                $state['delimiter'] = XlsxConverter::DELIMITER;
+                $state['encoding']  = 'utf8';
             }
-            $path = $csv;
-            $state['delimiter'] = XlsxConverter::DELIMITER;
-            $state['encoding']  = 'utf8';
+            $state['total'] = (new CsvReader($path, $state['delimiter'], (bool) $state['has_header'], $state['encoding'] ?? 'auto'))->count();
+            if ($state['total'] > self::MAX_ROWS) {
+                throw new \LengthException(sprintf(__('too many rows (maximum %d)', 'bulkinjection'), self::MAX_ROWS));
+            }
+        } catch (\Throwable $e) {
+            @unlink($path);
+            @unlink("$dir/$token.csv");
+            throw $e;
         }
-        $state['total'] = (new CsvReader($path, $state['delimiter'], (bool) $state['has_header'], $state['encoding'] ?? 'auto'))->count();
 
         $_SESSION[self::KEY][$token] = $state + [
             'path'  => $path,
@@ -95,6 +106,11 @@ final class Job
 
     private static function purgeOld(string $dir): void
     {
+        $marker = $dir . '/.purged';
+        if (is_file($marker) && filemtime($marker) > time() - 3600) {
+            return; // at most once an hour, not on every upload
+        }
+        touch($marker);
         foreach (glob($dir . '/*') ?: [] as $f) {
             if (is_file($f) && filemtime($f) < time() - 86400) {
                 @unlink($f);

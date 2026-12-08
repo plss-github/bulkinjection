@@ -36,6 +36,36 @@ abstract class AbstractRelated implements RelatedInterface
     }
 
     /**
+     * add() with the item-level rights check (entity, type-specific rules): add() itself checks nothing.
+     * @return int id of the new row
+     */
+    protected function addChecked(CommonDBTM $obj, array $input, Importer $ctx): int
+    {
+        if (!$obj->can(-1, CREATE, $input)) {
+            throw new RowException(sprintf(__('You are not allowed to change %s', 'bulkinjection'), $obj::getTypeName(1)));
+        }
+        $id = (int) $obj->add($input);
+        if (!$id) {
+            throw new RowException($ctx->drainMessages() ?: sprintf('%s: creation refused', $obj::class));
+        }
+        $ctx->drainMessages();
+        return $id;
+    }
+
+    /** update() with the item-level rights check. $changes must not contain the id. */
+    protected function updateChecked(CommonDBTM $obj, int $id, array $changes, Importer $ctx): void
+    {
+        $input = ['id' => $id] + $changes;
+        if (!$obj->can($id, UPDATE, $input)) {
+            throw new RowException(sprintf(__('You are not allowed to change %s', 'bulkinjection'), $obj::getTypeName(1)));
+        }
+        if (!$obj->update($input)) {
+            throw new RowException($ctx->drainMessages() ?: sprintf('%s: update refused', $obj::class));
+        }
+        $ctx->drainMessages();
+    }
+
+    /**
      * Create or update ONE row of $class identified by $where (which also goes into the creation input).
      * @return 'created'|'updated'|'unchanged'
      */
@@ -56,16 +86,10 @@ abstract class AbstractRelated implements RelatedInterface
             if (!$changes) {
                 return 'unchanged';
             }
-            if (!$obj->update(['id' => $row['id']] + $changes)) {
-                throw new RowException($ctx->drainMessages() ?: sprintf('%s: update refused', $class));
-            }
-            $ctx->drainMessages();
+            $this->updateChecked($obj, (int) $row['id'], $changes, $ctx);
             return 'updated';
         }
-        if (!$obj->add($where + $input)) {
-            throw new RowException($ctx->drainMessages() ?: sprintf('%s: creation refused', $class));
-        }
-        $ctx->drainMessages();
+        $this->addChecked($obj, $where + $input, $ctx);
         return 'created';
     }
 

@@ -97,20 +97,17 @@ final class NetworkPortRelated extends AbstractRelated
                     $changes[$f] = $v;
                 }
             }
-            if ($changes && !$np->update(['id' => $id] + $changes)) {
-                throw new RowException($ctx->drainMessages() ?: 'NetworkPort: update refused');
+            if ($changes) {
+                $this->updateChecked($np, $id, $changes, $ctx);
             }
             $outcome = $changes ? 'updated' : 'unchanged';
         } else {
-            $id = $np->add($item + $port + [
+            $id = $this->addChecked($np, $item + $port + [
                 'entities_id'        => $primary->fields['entities_id'] ?? 0,
                 'is_recursive'       => $primary->fields['is_recursive'] ?? 0,
                 'instantiation_type' => 'NetworkPortEthernet',
                 '_create_children'   => 1,
-            ]);
-            if (!$id) {
-                throw new RowException($ctx->drainMessages() ?: 'NetworkPort: creation refused');
-            }
+            ], $ctx);
             $outcome = 'created';
         }
         $ctx->drainMessages();
@@ -128,12 +125,9 @@ final class NetworkPortRelated extends AbstractRelated
     {
         $nn    = new NetworkName();
         $found = $nn->find(['itemtype' => 'NetworkPort', 'items_id' => $portId], [], 1);
-        $nnId  = $found ? (int) key($found) : (int) $nn->add([
+        $nnId  = $found ? (int) key($found) : $this->addChecked($nn, [
             'itemtype' => 'NetworkPort', 'items_id' => $portId, 'entities_id' => $entity, 'name' => '',
-        ]);
-        if (!$nnId) {
-            throw new RowException($ctx->drainMessages() ?: 'NetworkName: creation refused');
-        }
+        ], $ctx);
         $this->upsert(IPAddress::class, ['itemtype' => 'NetworkName', 'items_id' => $nnId, 'name' => $ip], [
             'entities_id' => $entity,
         ], $ctx);

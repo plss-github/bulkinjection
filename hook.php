@@ -86,6 +86,16 @@ function plugin_bulkinjection_uninstall(): bool
     }
     ProfileTab::uninstallRights();
 
+    if (is_dir(PLUGIN_BULKINJECTION_UPLOAD_DIR)) { // flat directory of generated files
+        foreach (scandir(PLUGIN_BULKINJECTION_UPLOAD_DIR) ?: [] as $name) {
+            $f = PLUGIN_BULKINJECTION_UPLOAD_DIR . '/' . $name;
+            if (is_file($f)) {
+                @unlink($f);
+            }
+        }
+        @rmdir(PLUGIN_BULKINJECTION_UPLOAD_DIR);
+    }
+
     return true;
 }
 

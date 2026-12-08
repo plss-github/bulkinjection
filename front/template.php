@@ -3,6 +3,7 @@
 use Glpi\Exception\Http\NotFoundHttpException;
 use GlpiPlugin\Bulkinjection\Menu;
 use GlpiPlugin\Bulkinjection\Model;
+use GlpiPlugin\Bulkinjection\Value;
 use PhpOffice\PhpSpreadsheet\Spreadsheet;
 use PhpOffice\PhpSpreadsheet\Style\Fill;
 use PhpOffice\PhpSpreadsheet\Writer\Xlsx;
@@ -33,14 +34,14 @@ if (($_GET['format'] ?? 'xlsx') === 'csv') {
     echo "\xEF\xBB\xBF";
     $out = fopen('php://output', 'wb');
     foreach ($rows as $r) {
-        fputcsv($out, $r, $model->fields['delimiter'], '"', '');
+        fputcsv($out, Value::csvSafe($r), $model->fields['delimiter'], '"', '');
     }
     exit;
 }
 
 $book  = new Spreadsheet();
 $sheet = $book->getActiveSheet();
-$sheet->fromArray($rows, null, 'A1');
+$sheet->fromArray(array_map([Value::class, 'csvSafe'], $rows), null, 'A1'); // no cell may become a formula
 if ($model->fields['has_header']) {
     $last = $sheet->getHighestColumn();
     $sheet->getStyle("A1:{$last}1")->getFont()->setBold(true);

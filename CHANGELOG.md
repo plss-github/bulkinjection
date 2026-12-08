@@ -1,5 +1,17 @@
 # Changelog
 
+## 1.0.1 — segurança e robustez
+- **Segurança:** os direitos do tipo (criar/atualizar) são validados em toda requisição de lote, não só na primeira. Cada item é criado/atualizado com a checagem de direitos do GLPI (`can()`), inclusive os registros relacionados (perfis, porta de rede, software, vínculos…).
+- **Segurança:** a atribuição de perfis a usuários exige o direito de criar autorizações, acesso à entidade de destino e que o perfil não tenha mais direitos que o usuário logado.
+- **Segurança:** modelos privados só podem ser vistos, editados ou removidos pelo dono; o dono de um modelo não muda por edição.
+- **Segurança:** o modelo e a entidade do job são revalidados a cada lote; células que começam com `=`, `@` etc. são neutralizadas nos CSV de log/erros e no modelo de planilha (CSV e XLSX); mensagens internas vão para o log `bulkinjection` e não para a tela.
+- **Mudança:** os campos de autenticação e privilégio de **Usuário** (senha, tipo de autenticação, ativo, perfil e entidade padrão, datas de validade) deixaram de ser importáveis. Modelos que os usavam ficam inválidos até remapear.
+- Células neutralizadas ganham um `'` no início nos CSV de log/erros: ao reimportar o arquivo de erros, remova-o.
+- Limites de upload: 20 MB, 100.000 linhas e 256 MB descompactados (XLSX/ODS), verificados antes da conversão.
+- A linha é reportada como "sem alteração" quando o GLPI descarta silenciosamente os campos enviados.
+- JS/CSS carregados só nas páginas do plugin; limpeza de uploads antigos no máximo uma vez por hora; a desinstalação remove os arquivos enviados.
+- Lógica do lote movida para `ImportRunner`.
+
 ## 1.0.0
 - Plugin renomeado de `sheetimport` para `bulkinjection` (pasta, namespace, tabelas `glpi_plugin_bulkinjection_*`, hook `bulkinjection_populate`). Não há migração: desinstale a versão antiga antes de instalar.
 - Campo de ligação agora é obrigatório em todos os modelos (também só de inclusão). Sem ele o plugin não tinha como detectar duplicados e recriava os itens a cada importação.

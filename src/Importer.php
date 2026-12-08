@@ -28,6 +28,8 @@ final class Importer
     /** @var array<string,int> */
     private array $dropdownCache = [];
     private CommonDBTM $proto;
+    /** @var array<string,bool> */
+    private array $fieldCache = [];
     /** @var array<string, array<string,array>> table => field specs */
     private array $specs = [];
 
@@ -163,6 +165,9 @@ final class Importer
                 }
             } elseif ($type === Entity::class) {
                 $main['entities_id'] ??= $entity; // parent entity
+                if (!Session::haveAccessToEntity((int) $main['entities_id'])) {
+                    return $this->result(self::ERROR, 'skipped', __('You have no access to this entity', 'bulkinjection'));
+                }
             }
 
             // 3. Existing item?
@@ -187,7 +192,7 @@ final class Importer
         } catch (RowException $e) {
             return $this->result(self::ERROR, 'error', $e->getMessage());
         } catch (\Throwable $e) {
-            return $this->result(self::ERROR, 'error', get_class($e) . ': ' . $e->getMessage());
+            return $this->result(self::ERROR, 'error', self::internalError($e));
         }
     }
 
@@ -206,7 +211,7 @@ final class Importer
                 $notes[] = $handler::label() . ' — ' . $e->getMessage();
                 $bad = true;
             } catch (\Throwable $e) {
-                $notes[] = $handler::label() . ' — ' . get_class($e) . ': ' . $e->getMessage();
+                $notes[] = $handler::label() . ' — ' . self::internalError($e);
                 $bad = true;
             }
         }
@@ -219,8 +224,12 @@ final class Importer
 
     private function add(array $input): array
     {
-        $item = new ($this->options['itemtype'])();
-        $id   = $item->add($this->finalize($input));
+        $item  = new ($this->options['itemtype'])();
+        // add() does not check rights: do it per item (entity access, type-specific rules).
+        if (!$item->can(-1, CREATE, $input)) {
+            return $this->result(self::ERROR, 'error', __('You are not allowed to create this item type', 'bulkinjection'));
+        }
+        $id = $item->add($input);
         if (!$id) {
             return $this->result(self::ERROR, 'error', $this->drainMessages() ?: __('GLPI refused the creation', 'bulkinjection'));
         }
@@ -231,7 +240,11 @@ final class Importer
     private function update(int $id, array $input, array $keys): array
     {
         $item = new ($this->options['itemtype'])();
-        $item->getFromDB($id);
+        // update() does not check rights. can() loads the item and applies canUpdateItem()
+        // (User: entities of the target's profiles; Entity: access to that entity).
+        if (!$item->can($id, UPDATE)) {
+            return $this->result(self::ERROR, 'error', __('You are not allowed to update this item', 'bulkinjection'), $id);
+        }
 
         $changes = [];
         foreach ($input as $field => $value) {
@@ -250,28 +263,32 @@ final class Importer
                 }
                 $value = $current . "\n" . $value; // append instead of replace
             }
-            if ($field === 'password' || !Value::same($current, $value)) {
+            if (!Value::same($current, $value)) {
                 $changes[$field] = $value;
             }
         }
         if (!$changes) {
             return $this->result(self::OK, 'unchanged', __('Nothing to change', 'bulkinjection'), $id);
         }
+        $before        = $item->fields;
         $changes['id'] = $id;
-        if (!$item->update($this->finalize($changes))) {
+        if (!$item->can($id, UPDATE, $changes)) {
+            return $this->result(self::ERROR, 'error', __('You are not allowed to update this item', 'bulkinjection'), $id);
+        }
+        if (!$item->update($changes)) {
             return $this->result(self::ERROR, 'error', $this->drainMessages() ?: __('GLPI refused the update', 'bulkinjection'), $id);
         }
         $msg = $this->drainMessages();
-        return $this->result($msg ? self::WARNING : self::OK, 'updated', $msg, $id);
-    }
-
-    /** Virtual fields → real GLPI input. */
-    private function finalize(array $input): array
-    {
-        if (isset($input['password'])) {
-            $input['password2'] = $input['password'];
+        // GLPI may silently drop fields the user has no right on: report what really happened.
+        $item->getFromDB($id);
+        $applied = array_filter(
+            array_keys($changes),
+            fn($f) => $f !== 'id' && !Value::same($before[$f] ?? null, $item->fields[$f] ?? null),
+        );
+        if (!$applied) {
+            return $this->result($msg ? self::WARNING : self::OK, 'unchanged', $msg ?: __('Nothing to change', 'bulkinjection'), $id);
         }
-        return $input;
+        return $this->result($msg ? self::WARNING : self::OK, 'updated', $msg, $id);
     }
 
     /** Types whose entities_id really means "the entity the item belongs to". */
@@ -457,7 +474,7 @@ final class Importer
         }
         /** @var CommonDBTM $item */
         $item = new $class();
-        if (!$DB->fieldExists($item->getTable(), 'name')) {
+        if (!$this->hasField($item->getTable(), 'name')) {
             return null;
         }
         $input = ['name' => $raw];
@@ -469,12 +486,23 @@ final class Importer
             $input['entities_id']  = $entity;
             $input['is_recursive'] = 1;
         }
+        if (!$item->can(-1, CREATE, $input)) {
+            $why = __('you are not allowed to create it', 'bulkinjection');
+            return null;
+        }
         $id = (int) $item->add($input);
         $msg = $this->drainMessages();
         if (!$id) {
             $why = $msg !== '' ? sprintf(__('it could not be created: %s', 'bulkinjection'), $msg) : __('it could not be created', 'bulkinjection');
         }
         return $id ?: null;
+    }
+
+    private function hasField(string $table, string $field): bool
+    {
+        global $DB;
+
+        return $this->fieldCache["$table.$field"] ??= $DB->fieldExists($table, $field);
     }
 
     private function findUser(string $raw): ?int
@@ -502,8 +530,8 @@ final class Importer
         /** @var CommonDBTM $item */
         $item  = new $class();
         $table = $item->getTable();
-        $col   = $DB->fieldExists($table, 'completename') && str_contains($raw, '>') ? 'completename' : 'name';
-        if ($col === 'name' && !$DB->fieldExists($table, 'name')) {
+        $col   = $this->hasField($table, 'completename') && str_contains($raw, '>') ? 'completename' : 'name';
+        if ($col === 'name' && !$this->hasField($table, 'name')) {
             return null;
         }
         $where = [];
@@ -535,6 +563,13 @@ final class Importer
         }
         $_SESSION['MESSAGE_AFTER_REDIRECT'] = [];
         return implode(' | ', array_filter($out));
+    }
+
+    /** Unexpected failure: details go to the GLPI log, the user only gets a generic message. */
+    private static function internalError(\Throwable $e): string
+    {
+        \Toolbox::logInFile('bulkinjection', get_class($e) . ': ' . $e->getMessage() . "\n" . $e->getTraceAsString() . "\n");
+        return __('Unexpected error (see the bulkinjection log)', 'bulkinjection');
     }
 
     private function result(string $status, string $action, string $message = '', int $id = 0): array

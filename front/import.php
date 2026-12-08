@@ -37,6 +37,11 @@ if (isset($_POST['upload'])) {
         Html::redirect($self . '?models_id=' . $id);
     }
 
+    if ($file['size'] > Job::MAX_BYTES) {
+        Session::addMessageAfterRedirect(sprintf(__('The file is too large (maximum %d MB)', 'bulkinjection'), Job::MAX_BYTES >> 20), false, ERROR);
+        Html::redirect($self . '?models_id=' . $id);
+    }
+
     $delimiter = $model->fields['delimiter'];
     $ext       = strtolower(pathinfo($file['name'], PATHINFO_EXTENSION));
     if (in_array($ext, ['csv', 'txt'], true) && !str_contains(file_get_contents($file['tmp_name'], false, null, 0, 8192) ?: '', $delimiter)) {
@@ -54,7 +59,9 @@ if (isset($_POST['upload'])) {
             'dry_run'    => (int) !empty($_POST['dry_run']),
         ]);
     } catch (Throwable $e) {
-        Session::addMessageAfterRedirect(__('Unable to read the file', 'bulkinjection') . ': ' . $e->getMessage(), false, ERROR);
+        Toolbox::logInFile('bulkinjection', get_class($e) . ': ' . $e->getMessage() . "\n");
+        $why = $e instanceof \LengthException ? ': ' . $e->getMessage() : '';
+        Session::addMessageAfterRedirect(__('Unable to read the file', 'bulkinjection') . $why, false, ERROR);
         Html::redirect($self . '?models_id=' . $id);
     }
     Html::redirect($self . '?token=' . $token);

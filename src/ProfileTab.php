@@ -15,10 +15,14 @@ class ProfileTab extends CommonDBTM
 {
     public static $rightname = 'profile';
 
-    public const RIGHTS = [
-        'plugin_bulkinjection_import' => 'Run imports',
-        'plugin_bulkinjection_model'  => 'Manage import models',
-    ];
+    /** right name => translated label */
+    public static function rightLabels(): array
+    {
+        return [
+            'plugin_bulkinjection_import' => __('Run imports', 'bulkinjection'),
+            'plugin_bulkinjection_model'  => __('Manage import models', 'bulkinjection'),
+        ];
+    }
 
     public function getTabNameForItem(CommonGLPI $item, $withtemplate = 0)
     {
@@ -36,10 +40,10 @@ class ProfileTab extends CommonDBTM
         $profile = new Profile();
         $profile->getFromDB($item->getID());
         $rights = [];
-        foreach (self::RIGHTS as $field => $label) {
+        foreach (self::rightLabels() as $field => $label) {
             $rights[] = [
                 'itemtype' => self::class,
-                'label'    => __($label, 'bulkinjection'),
+                'label'    => $label,
                 'field'    => $field,
                 'rights'   => [READ => __('Read'), CREATE => __('Create'), UPDATE => __('Update'), PURGE => _x('button', 'Delete permanently')],
             ];
@@ -56,7 +60,7 @@ class ProfileTab extends CommonDBTM
     {
         global $DB;
 
-        $names = array_keys(self::RIGHTS);
+        $names = array_keys(self::rightLabels());
 
         // install() also runs on upgrade: only create what is missing.
         $missing = [];
@@ -85,6 +89,6 @@ class ProfileTab extends CommonDBTM
 
     public static function uninstallRights(): void
     {
-        ProfileRight::deleteProfileRights(array_keys(self::RIGHTS));
+        ProfileRight::deleteProfileRights(array_keys(self::rightLabels()));
     }
 }

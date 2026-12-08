@@ -4,7 +4,7 @@ use Glpi\Plugin\Hooks;
 use GlpiPlugin\Bulkinjection\Menu;
 use GlpiPlugin\Bulkinjection\ProfileTab;
 
-define('PLUGIN_BULKINJECTION_VERSION', '1.0.0');
+define('PLUGIN_BULKINJECTION_VERSION', '1.0.1');
 define('PLUGIN_BULKINJECTION_MIN_GLPI', '11.0.0');
 define('PLUGIN_BULKINJECTION_MAX_GLPI', '11.1.0'); // exclusive
 
@@ -24,8 +24,11 @@ function plugin_init_bulkinjection(): void
         $PLUGIN_HOOKS['config_page']['bulkinjection'] = 'front/import.php'; // relative to the plugin dir, as GLPI expects
         if (Session::haveRight(Menu::$rightname, READ)) {
             $PLUGIN_HOOKS[Hooks::MENU_TOADD]['bulkinjection'] = ['tools' => Menu::class];
-            $PLUGIN_HOOKS[Hooks::ADD_JAVASCRIPT]['bulkinjection'] = ['js/import.js'];
-            $PLUGIN_HOOKS[Hooks::ADD_CSS]['bulkinjection']        = ['css/import.css'];
+            // Only the plugin's own pages need the assets (they would hook every ajax call otherwise).
+            if (str_contains($_SERVER['REQUEST_URI'] ?? '', '/bulkinjection/')) {
+                $PLUGIN_HOOKS[Hooks::ADD_JAVASCRIPT]['bulkinjection'] = ['js/import.js'];
+                $PLUGIN_HOOKS[Hooks::ADD_CSS]['bulkinjection']        = ['css/import.css'];
+            }
         }
     }
 }

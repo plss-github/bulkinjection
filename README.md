@@ -65,7 +65,19 @@ function plugin_meuplugin_bulkinjection_populate(): void
   o software), a linha dá erro e o item deve ser criado antes.
 - Campos personalizados do tipo "lista de múltiplos valores" e do tipo "raw" não são importáveis.
 - Dispositivos (processador, memória…) ligados ao item não são importados.
+- Só funciona no **GLPI 11** (11.0.x). Não há suporte ao GLPI 10.
+- Usuários: senha, tipo de autenticação, ativo/inativo, perfil e entidade padrão e datas de validade **não** são
+  importáveis; gerencie-os pelo GLPI. Perfis são atribuídos pela tabela relacionada "Autorizações", e só os que
+  o usuário logado pode conceder.
+- Cada item é criado/atualizado com os direitos do usuário que importa (entidade, tipo, regras do GLPI): linhas
+  sem permissão dão erro.
+- Limites de upload: 20 MB, 100.000 linhas e 256 MB descompactados (XLSX/ODS).
+- Nos CSV de log/erros e na planilha modelo, células que começam com `=`, `@` ou `+`/`-` seguidos de texto ganham
+  um `'` inicial (evita fórmulas no Excel). Ao reimportar o arquivo de erros, remova-o.
 
 ## Desenvolvimento
 
 GLPI ≥ 11.0, PHP ≥ 8.2. XLSX usa o PhpSpreadsheet que já vem no GLPI. Traduções em `locales/` (`pt_BR`).
+
+O comportamento que depende do GLPI (direitos, entidades, hooks) deve ser validado numa instância real.
+Lógica do lote de importação em `src/ImportRunner.php`.

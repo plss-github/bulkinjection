@@ -1,8 +1,6 @@
 <?php
 
 use Glpi\Exception\Http\BadRequestHttpException;
-use GlpiPlugin\Bulkinjection\FieldCatalog;
-use GlpiPlugin\Bulkinjection\Mapper;
 use GlpiPlugin\Bulkinjection\Menu;
 use GlpiPlugin\Bulkinjection\Model;
 use GlpiPlugin\Bulkinjection\Reader\ReaderFactory;
@@ -16,7 +14,7 @@ if (isset($_POST['add'])) {
     }
     Html::back();
 } elseif (isset($_POST['update'])) {
-    $model->check($_POST['id'], UPDATE);
+    $model->check((int) $_POST['id'], UPDATE, $_POST); // the new values (entity…) must be allowed too
     $model->update($_POST);
     Html::back();
 } elseif (isset($_POST['purge'])) {
@@ -42,46 +40,19 @@ if (isset($_POST['add'])) {
             $headers = array_values(array_filter($reader->headers(), static fn($h) => $h !== ''));
             $first   = $reader->rows(0, 1)[0] ?? [];
         } catch (Throwable $e) {
-            Session::addMessageAfterRedirect(__('Unable to read the file', 'bulkinjection') . ': ' . $e->getMessage(), false, ERROR);
+            Toolbox::logInFile('bulkinjection', get_class($e) . ': ' . $e->getMessage() . "\n");
+            Session::addMessageAfterRedirect(__('Unable to read the file', 'bulkinjection'), false, ERROR);
             Html::back();
         }
         if (!$headers) {
             Session::addMessageAfterRedirect(__('The file has no column', 'bulkinjection'), false, ERROR);
             Html::back();
         }
-        $suggest = Mapper::suggest($headers, FieldCatalog::forItemtype($type));
-        $mapping = [];
-        foreach ($headers as $i => $h) {
-            $mapping[] = [
-                'header' => $h, 'table' => 'main', 'field' => $suggest[$i]['field'], 'is_key' => $suggest[$i]['is_key'],
-                'sample' => mb_substr((string) ($first[$i] ?? ''), 0, 80), // shown as an example in the mapping tab
-            ];
-        }
-        $model->setMapping($mapping, Model::STEP_MAPPING);
+        $model->setMapping(Model::mappingFromFile($headers, $first, $type), Model::STEP_MAPPING);
     } elseif (isset($_POST['save_mapping'])) {
-        $catalogs = $model->getCatalogs();
-        $mapping  = $model->getMapping();
-        foreach ($mapping as $i => &$m) {
-            $table = (string) ($_POST['table'][$i] ?? '');
-            $field = (string) ($_POST['field'][$i] ?? '');
-            $on    = isset($catalogs[$table]['fields'][$field]);
-            $m['table']  = $on ? $table : 'main'; // ('sample' stays as it was)
-            $m['field']  = $on ? $field : '';
-            $m['is_key'] = $on && $table === 'main' && !empty($_POST['is_key'][$i]);
-        }
-        unset($m);
-        $model->setMapping($mapping, Model::STEP_MAPPING);
+        $model->setMapping(Model::mappingFromPost($model->getMapping(), $model->getCatalogs(), $_POST), Model::STEP_MAPPING);
     } elseif (isset($_POST['save_infos'])) {
-        $catalogs = $model->getCatalogs();
-        $infos    = [];
-        foreach ($_POST['info_field'] ?? [] as $i => $field) {
-            $table = (string) ($_POST['info_table'][$i] ?? '');
-            $value = trim((string) ($_POST['info_value'][$i] ?? ''));
-            if (!empty($_POST['info_delete'][$i]) || $value === '' || !isset($catalogs[$table]['fields'][$field])) {
-                continue;
-            }
-            $infos[] = ['table' => $table, 'field' => (string) $field, 'value' => $value];
-        }
+        $infos = Model::infosFromPost($model->getCatalogs(), $_POST);
         $model->update(['id' => $model->getID(), 'infos' => json_encode($infos, JSON_UNESCAPED_UNICODE)]);
     } elseif (isset($_POST['reset_file'])) {
         $model->update(['id' => $model->getID(), 'mapping' => '', 'step' => Model::STEP_INITIAL]);
