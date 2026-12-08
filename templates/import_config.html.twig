@@ -1,0 +1,46 @@
+{% import 'components/alerts_macros.html.twig' as alerts %}
+{% set rand = random() %}
+<div class="firstbloc">
+   <div class="card p-3 m-5" id="si-config{{ rand }}">
+      <div class="row">
+         <div class="hr-text mt-2 mb-5">
+            <i class="fa-2x ti ti-adjustments-alt"></i>
+            <span>{{ __('Import configuration', 'bulkinjection') }}</span>
+         </div>
+         <div class="col-12">
+            {% if models|length > 0 %}
+               <div class="row mb-3">
+                  <label class="col-6 col-form-label text-end" for="si-model{{ rand }}">{{ __('Model', 'bulkinjection') }}</label>
+                  <div class="col-6">
+                     <select id="si-model{{ rand }}" class="form-select" style="max-width:325px">
+                        <option value="0">-----</option>
+                        {% for id, name in models %}<option value="{{ id }}" {{ id == models_id ? 'selected' }}>{{ name }}</option>{% endfor %}
+                     </select>
+                  </div>
+               </div>
+            {% else %}
+               {% set text = __('No model currently available', 'bulkinjection') %}
+               {% if can_create_model %}
+                  {% set text = text ~ '. ' ~ __('You can create one with the button', 'bulkinjection') ~ ': ' ~ model_type_name %}
+               {% endif %}
+               {{ alerts.alert_info(text) }}
+            {% endif %}
+            {% if can_create_model %}
+               <div class="text-center mt-2">
+                  <a class="btn btn-sm btn-outline-primary" href="{{ new_model_url }}"><i class="ti ti-plus"></i> {{ model_type_name }}</a>
+                  {% if can_models %}<a class="btn btn-sm btn-outline-secondary" href="{{ models_url }}"><i class="ti ti-list"></i> {{ __('Models management', 'bulkinjection') }}</a>{% endif %}
+               </div>
+            {% endif %}
+         </div>
+      </div>
+      <div class="row mt-3"><div class="col-12"><span id="span_injection{{ rand }}"></span></div></div>
+   </div>
+</div>
+<script>
+$(function () {
+   const $span = $('#span_injection{{ rand }}');
+   function load(id) { $span.empty(); if (Number(id) > 0) { $span.load('{{ upload_url }}', {models_id: id}); } }
+   $('#si-model{{ rand }}').on('change', function () { load($(this).val()); });
+   load({{ models_id }});
+});
+</script>

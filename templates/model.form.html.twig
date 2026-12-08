@@ -1,0 +1,45 @@
+{% extends 'generic_show_form.html.twig' %}
+{% import 'components/form/fields_macros.html.twig' as fields %}
+
+{% set fo = {'field_class': 'col-6 col-sm-6', 'label_class': 'col-6 col-sm-6', 'input_class': 'col-6 col-sm-6'} %}
+
+{% block form_fields %}
+   <div class="hr-text mt-3 mb-4">
+      <i class="fa-2x ti ti-template"></i>
+      <span>{{ type_name }}</span>
+   </div>
+
+   {% if not item.isNewItem() %}
+      {{ fields.htmlField('', status, __('Model status', 'bulkinjection'), fo) }}
+      {{ fields.nullField() }}
+   {% endif %}
+
+   {{ fields.textField('name', item.fields['name'], __('Name'), fo) }}
+   {% if locked %}
+      {{ fields.htmlField('itemtype', type_label, __('Type of data to import', 'bulkinjection'), fo) }}
+   {% else %}
+      {{ fields.dropdownArrayField('itemtype', item.fields['itemtype'], itemtypes, __('Type of data to import', 'bulkinjection'), fo|merge({display_emptychoice: true, required: true})) }}
+   {% endif %}
+   {{ fields.dropdownYesNo('is_private', item.fields['is_private'], __('Is private'), fo) }}
+   {{ fields.textareaField('comment', item.fields['comment'], __('Comments'), fo) }}
+   {{ fields.dropdownYesNo('behavior_add', item.fields['behavior_add'] ?? 1, __('Allow lines creation', 'bulkinjection'), fo) }}
+   {{ fields.dropdownYesNo('behavior_update', item.fields['behavior_update'] ?? 1, __('Allow lines update', 'bulkinjection'), fo) }}
+
+   <div class="hr-text mt-5 mb-4">
+      <i class="fa-2x ti ti-adjustments-cog"></i>
+      <span>{{ __('Advanced options', 'bulkinjection') }}</span>
+   </div>
+   {{ fields.dropdownYesNo('can_add_dropdown', item.fields['can_add_dropdown'], __('Allow creation of dropdowns (Except Entity)', 'bulkinjection'), fo) }}
+   {{ fields.dropdownYesNo('overwrite_not_empty', item.fields['overwrite_not_empty'] ?? 1, __('Allow update of existing fields', 'bulkinjection'), fo) }}
+   {{ fields.dropdownArrayField('date_format', item.fields['date_format'] ?? 'Y-m-d', dates, __('Dates format', 'bulkinjection'), fo) }}
+   {{ fields.dropdownArrayField('float_format', item.fields['float_format'] ?? 'auto', floats, __('Floats format', 'bulkinjection'), fo) }}
+   {{ fields.dropdownYesNo('replace_multiline', item.fields['replace_multiline'] ?? 1, __('Replace multiline text instead of appending', 'bulkinjection'), fo) }}
+   {{ fields.dropdownArrayField('port_unicity', item.fields['port_unicity'] ?? 'name', unicity, __('Network port unicity', 'bulkinjection'), fo) }}
+
+   <div class="hr-text mt-5 mb-4">
+      <i class="fa-2x ti ti-file-spreadsheet"></i>
+      <span>{{ __('File settings', 'bulkinjection') }}</span>
+   </div>
+   {{ fields.dropdownYesNo('has_header', item.fields['has_header'] ?? 1, __('Header present', 'bulkinjection'), fo) }}
+   {{ fields.dropdownArrayField('delimiter', item.fields['delimiter'] ?? ';', delimiters, __('CSV delimiter', 'bulkinjection'), fo) }}
+{% endblock %}

@@ -1,0 +1,33 @@
+<form method="post" action="{{ url }}">
+   <input type="hidden" name="_glpi_csrf_token" value="{{ csrf_token() }}">
+   <input type="hidden" name="id" value="{{ model_id }}">
+
+   <div class="hr-text mt-5 mb-5">
+      <i class="fa-2x ti ti-circle-check"></i>
+      <span>{{ __('Model validation', 'bulkinjection') }}</span>
+   </div>
+
+   <div class="center mb-3">
+      {% if step == ready %}
+         <i class="ti ti-check text-success"></i> {{ status }}
+      {% else %}
+         <i class="ti ti-tools"></i> {{ status }}
+      {% endif %}
+   </div>
+
+   <ul class="si-check mx-auto mb-3" style="max-width:640px;padding:0">
+      {% for c in checklist %}
+         <li>{% if c.ok %}<i class="ti ti-circle-check text-success"></i>{% else %}<i class="ti ti-circle-x text-danger"></i>{% endif %} {{ c.label }}</li>
+      {% endfor %}
+   </ul>
+
+   {% if canedit %}
+      <div class="center pb-3">
+         {% if step == ready %}
+            <input type="submit" name="reopen" value="{{ __('Edit the model again', 'bulkinjection') }}" class="btn btn-outline-secondary">
+         {% elseif has_map and not problems %}
+            <input type="submit" name="validate" value="{{ __('Validate the model', 'bulkinjection') }}" class="btn btn-primary">
+         {% endif %}
+      </div>
+   {% endif %}
+</form>

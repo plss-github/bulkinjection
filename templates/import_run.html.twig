@@ -1,0 +1,50 @@
+<div id="bulkinjection-run" class="m-3"
+     data-token="{{ token }}" data-total="{{ total }}" data-url="{{ ajax }}" data-dry="{{ dry_run ? 1 : 0 }}"
+     data-resume="{{ __('Resume the import', 'bulkinjection') }}"
+     data-ok="{{ __('Injection successful', 'bulkinjection') }}" data-ko="{{ __('Injection encounters errors', 'bulkinjection') }}"
+     data-more="{{ __('%d more rows not shown: export the log to see them all', 'bulkinjection') }}"
+     data-eta="{{ __('left', 'bulkinjection') }}" data-rate="{{ __('rows/s', 'bulkinjection') }}">
+   <div class="hr-text mt-3 mb-4">
+      <i class="fa-2x ti ti-chart-bar"></i>
+      <span>{{ dry_run ? __('Simulation results', 'bulkinjection') : __("Injection's results", 'bulkinjection') }} — {{ type_label }}</span>
+   </div>
+   {% if dry_run %}
+      <div class="alert alert-info">{{ __('Simulation: every row goes through the real GLPI rules, then is rolled back. Nothing is saved.', 'bulkinjection') }}</div>
+   {% endif %}
+   <div class="text-center text-muted mb-2">{{ job.name }}</div>
+   <div class="progress mb-2"><div class="progress-bar" id="si-bar" style="width:0%"></div></div>
+   <div id="si-status" class="text-center mb-3 text-muted">0 / {{ total }}</div>
+   <div id="si-final" class="text-center mb-3 d-none"></div>
+
+   <div class="row row-cards si-cards mb-3">
+      {% for key, spec in {created: [__('Created', 'bulkinjection'), 'success'], updated: [__('Updated', 'bulkinjection'), 'azure'], unchanged: [__('Unchanged', 'bulkinjection'), 'secondary'], skipped: [__('Skipped', 'bulkinjection'), 'warning'], error: [__('Errors', 'bulkinjection'), 'danger']} %}
+         <div class="col-6 col-md"><div class="card card-sm"><div class="card-body">
+            <div class="si-n text-{{ spec[1] }}" data-card="{{ key }}">0</div>
+            <div class="text-muted small">{{ spec[0] }}</div>
+         </div></div></div>
+      {% endfor %}
+   </div>
+
+   <div class="btn-group mb-2 d-print-none" role="group">
+      <button type="button" class="btn btn-sm btn-outline-secondary active" data-filter="all">{{ __('All rows', 'bulkinjection') }}</button>
+      <button type="button" class="btn btn-sm btn-outline-secondary" data-filter="problems">{{ __('Only problems', 'bulkinjection') }}</button>
+   </div>
+
+   <div class="si-log-wrap">
+      <table class="table table-sm table-vcenter">
+         <thead><tr><th>#</th><th>{{ __('Result', 'bulkinjection') }}</th><th>{{ __('Action', 'bulkinjection') }}</th><th>{{ __('Message', 'bulkinjection') }}</th></tr></thead>
+         <tbody id="si-log"></tbody>
+      </table>
+   </div>
+   <div id="si-more" class="text-muted small mt-1 d-none"></div>
+
+   <div class="text-center mt-3 d-none d-print-none" id="si-actions">
+      <a href="{{ log_url }}" class="btn btn-outline-secondary"><i class="ti ti-file-type-csv"></i> {{ __('Export the log', 'bulkinjection') }}</a>
+      <a id="si-errors" href="{{ errors_url }}" class="btn btn-outline-danger d-none"><i class="ti ti-file-type-csv"></i> {{ __('Export rows with problems', 'bulkinjection') }}</a>
+      <a href="#" class="btn btn-outline-secondary" onclick="window.print(); return false;"><i class="ti ti-file-type-pdf"></i> {{ __('Print / save as PDF', 'bulkinjection') }}</a>
+   </div>
+   <form method="post" action="{{ again }}" class="d-flex justify-content-end mt-3 d-print-none">
+      <input type="hidden" name="_glpi_csrf_token" value="{{ csrf_token() }}">
+      <input class="btn btn-primary" type="submit" name="finish" value="{{ __('Finish', 'bulkinjection') }}">
+   </form>
+</div>

@@ -1,0 +1,72 @@
+<div class="m-3">
+   <div class="hr-text mt-3 mb-4">
+      <i class="fa-2x ti ti-eye-check"></i>
+      <span>{{ __('Before importing', 'bulkinjection') }}</span>
+   </div>
+
+   <div class="row row-cards mb-3">
+      <div class="col-sm-6 col-lg-3"><div class="card card-sm"><div class="card-body">
+         <div class="text-muted">{{ __('File', 'bulkinjection') }}</div><div class="fw-bold text-truncate" title="{{ job.name }}">{{ job.name }}</div>
+         <div class="text-muted small">{{ total }} {{ __('rows', 'bulkinjection') }}{% if is_csv %} · {{ __('delimiter', 'bulkinjection') }} {{ delimiter }}{% endif %}</div>
+      </div></div></div>
+      <div class="col-sm-6 col-lg-3"><div class="card card-sm"><div class="card-body">
+         <div class="text-muted">{{ __('Model', 'bulkinjection') }}</div><div class="fw-bold">{{ model_name }}</div>
+         <div class="text-muted small">{{ type_label }}</div>
+      </div></div></div>
+      <div class="col-sm-6 col-lg-3"><div class="card card-sm"><div class="card-body">
+         <div class="text-muted">{{ __('Behavior', 'bulkinjection') }}</div><div class="fw-bold">{{ behavior }}</div>
+      </div></div></div>
+      <div class="col-sm-6 col-lg-3"><div class="card card-sm"><div class="card-body">
+         <div class="text-muted">{{ __('Mode', 'bulkinjection') }}</div>
+         <div class="fw-bold">{% if dry_run %}<span class="badge bg-info-lt">{{ __('Simulation (nothing is saved)', 'bulkinjection') }}</span>{% else %}<span class="badge bg-warning-lt">{{ __('Real import', 'bulkinjection') }}</span>{% endif %}</div>
+      </div></div></div>
+   </div>
+
+   {% for e in errors %}<div class="alert alert-danger"><i class="ti ti-alert-octagon"></i> {{ e }}</div>{% endfor %}
+   {% if warnings %}
+      <div class="alert alert-warning">
+         <div class="fw-bold mb-1"><i class="ti ti-alert-triangle"></i> {{ __('The columns are matched by position, not by name. Check them:', 'bulkinjection') }}</div>
+         <ul class="mb-0">{% for w in warnings %}<li>{{ w }}</li>{% endfor %}</ul>
+      </div>
+   {% endif %}
+
+   <div class="card mb-3">
+      <div class="card-header"><h3 class="card-title">{{ __('First rows of the file and where each column goes', 'bulkinjection') }}</h3></div>
+      <div class="si-preview-wrap">
+         <table class="table table-sm table-vcenter card-table si-preview">
+            <thead>
+               <tr>{% for c in columns %}<th>{{ c.header is null ? '—' : c.header }}</th>{% endfor %}</tr>
+               <tr>
+                  {% for c in columns %}
+                     <th class="fw-normal">
+                        {% if c.target %}<span class="badge bg-primary-lt">{{ c.target }}</span>{% if c.is_key %} <span class="badge bg-warning-lt" title="{{ __('Link field', 'bulkinjection') }}"><i class="ti ti-key"></i></span>{% endif %}
+                        {% else %}<span class="text-muted">{{ __('ignored', 'bulkinjection') }}</span>{% endif %}
+                     </th>
+                  {% endfor %}
+               </tr>
+            </thead>
+            <tbody>
+               {% for row in sample %}
+                  <tr>{% for i, c in columns %}<td class="{{ c.target ? '' : 'text-muted' }}">{{ row[i] ?? '' }}</td>{% endfor %}</tr>
+               {% endfor %}
+            </tbody>
+         </table>
+      </div>
+   </div>
+
+   <div class="d-flex justify-content-between">
+      <form method="post" action="{{ action }}">
+         <input type="hidden" name="_glpi_csrf_token" value="{{ csrf_token() }}">
+         <input type="hidden" name="token" value="{{ token }}">
+         <button type="submit" name="cancel" value="1" class="btn btn-outline-secondary"><i class="ti ti-x"></i> {{ _x('button', 'Cancel') }}</button>
+      </form>
+      {% if errors %}
+         <button type="button" class="btn btn-primary" disabled>{{ __('Launch the import', 'bulkinjection') }}</button>
+      {% else %}
+         <a class="btn btn-primary" href="{{ run_url }}"
+            {% if not dry_run %}onclick="return window.confirm('{{ __("Watch out, you're about to inject data into GLPI. Are you sure you want to do it ?", 'bulkinjection')|e('js') }}');"{% endif %}>
+            <i class="ti ti-player-play"></i> {{ __('Launch the import', 'bulkinjection') }}
+         </a>
+      {% endif %}
+   </div>
+</div>

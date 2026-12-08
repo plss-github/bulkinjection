@@ -1,0 +1,583 @@
+msgid ""
+msgstr ""
+"Project-Id-Version: bulkinjection 0.1\n"
+"Language: pt_BR\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=2; plural=(n > 1);\n"
+
+msgid "%1$s: \"%2$s\" is not a MAC address"
+msgstr "%1$s: \"%2$s\" não é um endereço MAC"
+
+msgid "%1$s: \"%2$s\" is not a number"
+msgstr "%1$s: \"%2$s\" não é um número"
+
+msgid "%1$s: \"%2$s\" is not a valid date"
+msgstr "%1$s: \"%2$s\" não é uma data válida"
+
+msgid "%1$s: \"%2$s\" is not an IP address"
+msgstr "%1$s: \"%2$s\" não é um endereço IP"
+
+msgid "%1$s: \"%2$s\" is not an email address"
+msgstr "%1$s: \"%2$s\" não é um endereço de e-mail"
+
+msgid "%1$s: \"%2$s\" is not an integer"
+msgstr "%1$s: \"%2$s\" não é um número inteiro"
+
+msgid "%1$s: \"%2$s\" is not yes/no"
+msgstr "%1$s: \"%2$s\" não é sim/não"
+
+msgid "%1$s: \"%2$s\" not found in %3$s"
+msgstr "%1$s: \"%2$s\" não encontrado em %3$s"
+
+msgid "%1$s: value is longer than %2$d characters"
+msgstr "%1$s: o valor tem mais de %2$d caracteres"
+
+msgid "%d items match the key columns"
+msgstr "%d itens correspondem às colunas-chave"
+
+msgid "%d more rows not shown: export the log to see them all"
+msgstr "Mais %d linhas não exibidas: exporte o log para ver todas"
+
+msgid "%d saved"
+msgstr "%d gravados"
+
+msgid "A link field finds the existing items"
+msgstr "Um campo de ligação localiza os itens existentes"
+
+msgid "A network port needs at least a name, a number or a MAC address"
+msgstr "Uma porta de rede precisa de ao menos um nome, um número ou um endereço MAC"
+
+msgid "A sample file defines the columns"
+msgstr "Uma planilha de exemplo define as colunas"
+
+msgid "Action"
+msgstr "Ação"
+
+msgid "Add new and update existing"
+msgstr "Adicionar novos e atualizar existentes"
+
+msgid "Additional information"
+msgstr "Informações adicionais"
+
+msgid "Administration"
+msgstr "Administração"
+
+msgid "Advanced options"
+msgstr "Opções avançadas"
+
+msgid "All rows"
+msgstr "Todas as linhas"
+
+msgid "Allow at least lines creation or lines update"
+msgstr "Permita ao menos a criação ou a atualização de linhas"
+
+msgid "Allow creation of dropdowns (Except Entity)"
+msgstr "Permitir criação de menus suspensos (Exceto Entidade)"
+
+msgid "Allow lines creation"
+msgstr "Permitir criação de linhas"
+
+msgid "Allow lines update"
+msgstr "Permitir atualização de linhas"
+
+msgid "Allow update of existing fields"
+msgstr "Permitir atualização de campos existentes"
+
+msgid "Already exists (add-only model)"
+msgstr "Já existe (modelo somente de inclusão)"
+
+msgid "Assets"
+msgstr "Ativos"
+
+msgid "Assistance"
+msgstr "Assistência"
+
+msgid "At least one column is mapped"
+msgstr "Pelo menos uma coluna está mapeada"
+
+msgid "Automatic"
+msgstr "Automático"
+
+msgid "Back to mapping"
+msgstr "Voltar ao mapeamento"
+
+msgid "Before importing"
+msgstr "Antes de importar"
+
+msgid "Behavior"
+msgstr "Comportamento"
+
+msgid "Bulk import"
+msgstr "Importação em massa"
+
+msgid "CSV delimiter"
+msgstr "Delimitador do CSV"
+
+msgid "Check the file"
+msgstr "Verificar o arquivo"
+
+msgid "Choose a CSV, XLSX, XLS or ODS file"
+msgstr "Escolha um arquivo CSV, XLSX, XLS ou ODS"
+
+msgid "Choose a file"
+msgstr "Escolha um arquivo"
+
+msgid "Choose a model"
+msgstr "Escolha um modelo"
+
+msgid "Choose a model or an item type"
+msgstr "Escolha um modelo ou um tipo de item"
+
+msgid "Choose at least one key column to find existing items"
+msgstr "Escolha ao menos uma coluna-chave para localizar itens existentes"
+
+msgid "Choose at least one link field to find existing items"
+msgstr "Escolha ao menos um campo de ligação para localizar itens existentes"
+
+msgid "Column %1$d is \"%2$s\" in the file but \"%3$s\" in the model"
+msgstr "A coluna %1$d é \"%2$s\" no arquivo, mas \"%3$s\" no modelo"
+
+msgid "Column %d"
+msgstr "Coluna %d"
+
+msgid "Common dropdowns"
+msgstr "Listas comuns"
+
+msgid "Components"
+msgstr "Componentes"
+
+msgid "Create missing dropdown values"
+msgstr "Criar valores de lista inexistentes"
+
+msgid "Create missing dropdown values (manufacturer, location…)"
+msgstr "Criar valores de lista inexistentes (fabricante, localização…)"
+
+msgid "Created"
+msgstr "Criados"
+
+msgid "Custom assets"
+msgstr "Ativos personalizados"
+
+msgid "Date format"
+msgstr "Formato de data"
+
+msgid "Dates format"
+msgstr "Formato de data"
+
+msgid "Decimal format"
+msgstr "Formato decimal"
+
+msgid "Detect automatically"
+msgstr "Detectar automaticamente"
+
+msgid "Download a blank spreadsheet for this model"
+msgstr "Baixar uma planilha em branco deste modelo"
+
+msgid "Download rows with problems"
+msgstr "Baixar linhas com problemas"
+
+msgid "Download the template spreadsheet"
+msgstr "Baixar a planilha modelo"
+
+msgid "Drop the file here or click to choose"
+msgstr "Solte o arquivo aqui ou clique para escolher"
+
+msgid "Edit the model again"
+msgstr "Editar o modelo novamente"
+
+msgid "Empty row"
+msgstr "Linha vazia"
+
+msgid "Errors"
+msgstr "Erros"
+
+msgid "Example"
+msgstr "Exemplo"
+
+msgid "Export rows with problems"
+msgstr "Exportar linhas com problemas"
+
+msgid "Export the log"
+msgstr "Exportar o log"
+
+msgid "Field mapped twice: %s"
+msgstr "Campo mapeado duas vezes: %s"
+
+msgid "File"
+msgstr "Arquivo"
+
+msgid "File encoding"
+msgstr "Codificação do arquivo"
+
+msgid "File settings"
+msgstr "Configurações do arquivo"
+
+msgid "File to inject"
+msgstr "Arquivo para inserção"
+
+msgid "Finish"
+msgstr "Concluir"
+
+msgid "First row is a header"
+msgstr "A primeira linha é o cabeçalho"
+
+msgid "First rows of the file and where each column goes"
+msgstr "Primeiras linhas do arquivo e para onde vai cada coluna"
+
+msgid "Fixed values applied to every imported row (for example the status, the location or the entity). They are used only when the spreadsheet cell is empty or the column is not mapped."
+msgstr "Valores fixos aplicados a toda linha importada (por exemplo o status, a localização ou a entidade). Só são usados quando a célula da planilha está vazia ou a coluna não está mapeada."
+
+msgid "Floats format"
+msgstr "Formato de números decimais"
+
+msgid "GLPI field"
+msgstr "Campo do GLPI"
+
+msgid "GLPI refused the creation"
+msgstr "O GLPI recusou a criação"
+
+msgid "GLPI refused the update"
+msgstr "O GLPI recusou a atualização"
+
+msgid "Header of the file"
+msgstr "Cabeçalho do arquivo"
+
+msgid "Header present"
+msgstr "Cabeçalho presente"
+
+msgid "Ignored when a model is selected."
+msgstr "Ignorado quando um modelo é selecionado."
+
+msgid "Import"
+msgstr "Importar"
+
+msgid "Import configuration"
+msgstr "Configuração da importação"
+
+msgid "Import model"
+msgid_plural "Import models"
+msgstr[0] "Modelo de importação"
+msgstr[1] "Modelos de importação"
+
+msgid "Injection encounters errors"
+msgstr "A importação encontrou erros"
+
+msgid "Injection successful"
+msgstr "Importação concluída com sucesso"
+
+msgid "Injection's results"
+msgstr "Resultados da importação"
+
+msgid "Key"
+msgstr "Chave"
+
+msgid "Key column is empty"
+msgstr "A coluna-chave está vazia"
+
+msgid "Knowledge base"
+msgstr "Base de conhecimento"
+
+msgid "Launch the import"
+msgstr "Iniciar importação"
+
+msgid "License not found"
+msgstr "Licença não encontrada"
+
+msgid "Lines creation or lines update is allowed"
+msgstr "Criação ou atualização de linhas está permitida"
+
+msgid "Link field"
+msgstr "Relacionar campos"
+
+msgid "Link field (not needed: updates are off)"
+msgstr "Campo de ligação (desnecessário: atualizações desativadas)"
+
+msgid "Manage import models"
+msgstr "Gerenciar modelos de importação"
+
+msgid "Manage models"
+msgstr "Gerenciar modelos"
+
+msgid "Management"
+msgstr "Gestão"
+
+msgid "Mapping"
+msgstr "Mapeamento"
+
+msgid "Message"
+msgstr "Mensagem"
+
+msgid "Mode"
+msgstr "Modo"
+
+msgid "Model"
+msgstr "Modelo"
+
+msgid "Model name"
+msgstr "Nome do modelo"
+
+msgid "Model ready to use"
+msgstr "Modelo pronto para uso"
+
+msgid "Model status"
+msgstr "Status do modelo"
+
+msgid "Model under construction: mapping to validate"
+msgstr "Modelo em construção: mapeamento a validar"
+
+msgid "Model under construction: no file defined"
+msgstr "Modelo em construção: nenhum arquivo definido"
+
+msgid "Model validation"
+msgstr "Validação do modelo"
+
+msgid "Models management"
+msgstr "Gerenciamento de modelos"
+
+msgid "More Fields"
+msgstr "More Fields"
+
+msgid "Network port unicity"
+msgstr "Unicidade da porta de rede"
+
+msgid "New import"
+msgstr "Nova importação"
+
+msgid "New model"
+msgstr "Novo modelo"
+
+msgid "No column is mapped"
+msgstr "Nenhuma coluna foi mapeada"
+
+msgid "No file defined"
+msgstr "Nenhum arquivo definido"
+
+msgid "No model currently available"
+msgstr "Nenhum modelo disponível atualmente"
+
+msgid "No value for the main item"
+msgstr "Nenhum valor para o item principal"
+
+msgid "Not found (update-only model)"
+msgstr "Não encontrado (modelo somente de atualização)"
+
+msgid "Nothing to change"
+msgstr "Nada a alterar"
+
+msgid "Only add new items"
+msgstr "Somente adicionar novos itens"
+
+msgid "Only fields of the main table can be link fields (%s)"
+msgstr "Somente campos da tabela principal podem ser campos de ligação (%s)"
+
+msgid "Only problems"
+msgstr "Somente problemas"
+
+msgid "Only update existing items"
+msgstr "Somente atualizar itens existentes"
+
+msgid "Options"
+msgstr "Opções"
+
+msgid "Overwrite non-empty fields"
+msgstr "Sobrescrever campos já preenchidos"
+
+msgid "Overwrite non-empty fields on update"
+msgstr "Sobrescrever campos já preenchidos na atualização"
+
+msgid "Print / save as PDF"
+msgstr "Imprimir / salvar em PDF"
+
+msgid "Read the file"
+msgstr "Ler o arquivo"
+
+msgid "Real import"
+msgstr "Importação real"
+
+msgid "Replace multiline text instead of appending"
+msgstr "Substituir texto multilinha em vez de acrescentar"
+
+msgid "Result"
+msgstr "Resultado"
+
+msgid "Resume the import"
+msgstr "Retomar a importação"
+
+msgid "Run imports"
+msgstr "Executar importações"
+
+msgid "Save as a new model"
+msgstr "Salvar como novo modelo"
+
+msgid "Save this mapping into the selected model"
+msgstr "Salvar este mapeamento no modelo selecionado"
+
+msgid "Send a sample file (%s) with the same columns you will import. Its header defines the mapping."
+msgstr "Envie um arquivo de exemplo (%s) com as mesmas colunas que serão importadas. O cabeçalho dele define o mapeamento."
+
+msgid "Simulate (nothing is saved)"
+msgstr "Simular (nada é salvo)"
+
+msgid "Simulation"
+msgstr "Simulação"
+
+msgid "Simulation (nothing is saved)"
+msgstr "Simulação (nada é salvo)"
+
+msgid "Simulation results"
+msgstr "Resultados da simulação"
+
+msgid "Simulation: every row goes through the real GLPI rules, then is rolled back. Nothing is saved."
+msgstr "Simulação: cada linha passa pelas regras reais do GLPI e depois é desfeita. Nada é salvo."
+
+msgid "Skipped"
+msgstr "Ignorados"
+
+msgid "Software \"%s\" not found (creation of missing values is off)"
+msgstr "Software \"%s\" não encontrado (a criação de valores inexistentes está desligada)"
+
+msgid "Spreadsheet column"
+msgstr "Coluna da planilha"
+
+msgid "Step 1: choose the file"
+msgstr "Passo 1: escolha o arquivo"
+
+msgid "Step 2: map the columns"
+msgstr "Passo 2: mapeie as colunas"
+
+msgid "Tables"
+msgstr "Tabelas"
+
+msgid "The column mapping is saved from the import screen (\"Save as model\")."
+msgstr "O mapeamento de colunas é salvo na tela de importação (\"Salvar como novo modelo\")."
+
+msgid "The columns are matched by position, not by name. Check them:"
+msgstr "As colunas são associadas pela posição, não pelo nome. Confira:"
+
+msgid "The current mapping will be lost. Continue?"
+msgstr "O mapeamento atual será perdido. Continuar?"
+
+msgid "The file has fewer columns than the model maps (%1$d instead of %2$d)"
+msgstr "O arquivo tem menos colunas do que o modelo mapeia (%1$d em vez de %2$d)"
+
+msgid "The file has no column"
+msgstr "O arquivo não tem colunas"
+
+msgid "The group is required"
+msgstr "O grupo é obrigatório"
+
+msgid "The model is validated: reopen it in the Validation tab to change the mapping."
+msgstr "O modelo está validado: reabra-o na aba Validação para alterar o mapeamento."
+
+msgid "The profile is required"
+msgstr "O perfil é obrigatório"
+
+msgid "The software name is required"
+msgstr "O nome do software é obrigatório"
+
+msgid "The software version is required to install it on an item"
+msgstr "A versão do software é obrigatória para instalá-lo em um item"
+
+msgid "The virtual machine name is required"
+msgstr "O nome da máquina virtual é obrigatório"
+
+msgid "To validate this model:"
+msgstr "Para validar este modelo:"
+
+msgid "Type of data to import"
+msgstr "Tipo de dados para importação"
+
+msgid "Types and models"
+msgstr "Tipos e modelos"
+
+msgid "Unable to read the file"
+msgstr "Não foi possível ler o arquivo"
+
+msgid "Unchanged"
+msgstr "Sem alteração"
+
+msgid "Unknown field: %s"
+msgstr "Campo desconhecido: %s"
+
+msgid "Unsupported item type"
+msgstr "Tipo de item não suportado"
+
+msgid "Updated"
+msgstr "Atualizados"
+
+msgid "Upload and continue"
+msgstr "Enviar e continuar"
+
+msgid "Use another file"
+msgstr "Usar outro arquivo"
+
+msgid "Used to find existing items"
+msgstr "Usada para localizar itens existentes"
+
+msgid "Validate the model"
+msgstr "Validar o modelo"
+
+msgid "Validation"
+msgstr "Validação"
+
+msgid "Value"
+msgstr "Valor"
+
+msgid "Version \"%s\" not found (creation of missing values is off)"
+msgstr "Versão \"%s\" não encontrada (a criação de valores inexistentes está desligada)"
+
+msgid "Watch out, you're about to inject data into GLPI. Are you sure you want to do it ?"
+msgstr "Atenção: você está prestes a inserir dados no GLPI. Tem certeza de que deseja continuar?"
+
+msgid "You are not allowed to create this item type"
+msgstr "Você não tem permissão para criar este tipo de item"
+
+msgid "You are not allowed to update this item type"
+msgstr "Você não tem permissão para atualizar este tipo de item"
+
+msgid "You can also create a model from the mapping screen."
+msgstr "Você também pode criar um modelo na tela de mapeamento."
+
+msgid "You can create one with the button"
+msgstr "Você pode criar um com o botão"
+
+msgid "You have no access to this entity"
+msgstr "Você não tem acesso a esta entidade"
+
+msgid "delimiter"
+msgstr "delimitador"
+
+msgid "ignore"
+msgstr "ignorar"
+
+msgid "ignored"
+msgstr "ignorada"
+
+msgid "it could not be created"
+msgstr "não foi possível criá-lo"
+
+msgid "it could not be created: %s"
+msgstr "não foi possível criá-lo: %s"
+
+msgid "left"
+msgstr "restantes"
+
+msgid "mapped columns"
+msgstr "colunas mapeadas"
+
+msgid "none (choose the item type)"
+msgstr "nenhum (escolha o tipo de item)"
+
+msgid "nothing to save"
+msgstr "nada a gravar"
+
+msgid "rows"
+msgstr "linhas"
+
+msgid "rows/s"
+msgstr "linhas/s"
+
+msgid "you are not allowed to create it"
+msgstr "você não tem permissão para criá-lo"

@@ -1,0 +1,70 @@
+<form method="post" action="{{ url }}" class="si-mapping-form" data-catalogs="{{ catalogs_json|e('html_attr') }}">
+   <input type="hidden" name="_glpi_csrf_token" value="{{ csrf_token() }}">
+   <input type="hidden" name="id" value="{{ model_id }}">
+
+   {% if problems and canedit %}
+      <div class="alert alert-warning m-2">
+         <div class="fw-bold mb-1"><i class="ti ti-alert-triangle"></i> {{ __('To validate this model:', 'bulkinjection') }}</div>
+         <ul class="mb-0">{% for p in problems %}<li>{{ p }}</li>{% endfor %}</ul>
+      </div>
+   {% endif %}
+   <div class="d-flex justify-content-between align-items-center m-2">
+      <span class="text-muted">{{ mapped }} / {{ mapping|length }} {{ __('mapped columns', 'bulkinjection') }}</span>
+      <span class="btn-group">
+         <a class="btn btn-sm btn-outline-secondary" href="{{ template_url }}&format=xlsx"><i class="ti ti-file-spreadsheet"></i> {{ __('Download the template spreadsheet', 'bulkinjection') }} (XLSX)</a>
+         <a class="btn btn-sm btn-outline-secondary" href="{{ template_url }}&format=csv">CSV</a>
+      </span>
+   </div>
+
+   <table class="tab_cadre_fixe">
+      <tr>
+         <th>{{ __('Header of the file', 'bulkinjection') }}</th>
+         <th>{{ __('Example', 'bulkinjection') }}</th>
+         <th>{{ __('Tables', 'bulkinjection') }}</th>
+         <th>{{ _n('Field', 'Fields', 2) }}</th>
+         <th>{{ __('Link field', 'bulkinjection') }}</th>
+      </tr>
+      {% for i, m in mapping %}
+         {% set sel = m.field != '' and catalogs[m.table] is defined ? m.table : '' %}
+         <tr class="tab_bg_1 {{ sel ? '' : 'si-unmapped' }}">
+            <td class="center">{{ m.header }}</td>
+            <td class="center text-muted">{{ m.sample ?? '' }}</td>
+            <td class="center">
+               <select name="table[{{ i }}]" class="form-select form-select-sm si-table" {{ canedit ? '' : 'disabled' }}>
+                  <option value="">-----</option>
+                  {% for key, c in catalogs %}
+                     <option value="{{ key }}" {{ sel == key ? 'selected' }}>{{ c.label }}</option>
+                  {% endfor %}
+               </select>
+            </td>
+            <td class="center">
+               <select name="field[{{ i }}]" class="form-select form-select-sm si-field" {{ canedit ? '' : 'disabled' }}>
+                  <option value="">-----</option>
+                  {% if sel %}
+                     {% for name, f in catalogs[sel].fields %}
+                        <option value="{{ name }}" {{ m.field == name ? 'selected' }}>{{ f.label }}</option>
+                     {% endfor %}
+                  {% endif %}
+               </select>
+            </td>
+            <td class="center">
+               <select name="is_key[{{ i }}]" class="form-select form-select-sm si-key" style="width:auto;display:inline-block" {{ canedit ? '' : 'disabled' }}>
+                  <option value="0">{{ __('No') }}</option>
+                  <option value="1" {{ m.is_key ? 'selected' }}>{{ __('Yes') }}</option>
+               </select>
+            </td>
+         </tr>
+      {% endfor %}
+      <tr>
+         <td class="tab_bg_2 center" colspan="5">
+            {% if canedit %}
+               <input type="submit" name="save_mapping" value="{{ __('Save') }}" class="btn btn-primary">
+               <input type="submit" name="reset_file" value="{{ __('Use another file', 'bulkinjection') }}" class="btn btn-outline-secondary ms-2"
+                      onclick="return window.confirm('{{ __('The current mapping will be lost. Continue?', 'bulkinjection')|e('js') }}');">
+            {% elseif locked %}
+               <span class="text-muted">{{ __('The model is validated: reopen it in the Validation tab to change the mapping.', 'bulkinjection') }}</span>
+            {% endif %}
+         </td>
+      </tr>
+   </table>
+</form>

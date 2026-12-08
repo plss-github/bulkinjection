@@ -1,0 +1,45 @@
+<form method="post" action="{{ url }}" class="si-mapping-form" data-catalogs="{{ catalogs_json|e('html_attr') }}">
+   <input type="hidden" name="_glpi_csrf_token" value="{{ csrf_token() }}">
+   <input type="hidden" name="id" value="{{ model_id }}">
+
+   <div class="hr-text mt-4 mb-4">
+      <i class="fa-2x ti ti-list-details"></i>
+      <span>{{ __('Additional information', 'bulkinjection') }}</span>
+   </div>
+   <div class="alert alert-info mx-5">
+      {{ __('Fixed values applied to every imported row (for example the status, the location or the entity). They are used only when the spreadsheet cell is empty or the column is not mapped.', 'bulkinjection') }}
+   </div>
+
+   <table class="tab_cadre_fixe">
+      <tr>
+         <th>{{ __('Tables', 'bulkinjection') }}</th>
+         <th>{{ _n('Field', 'Fields', 2) }}</th>
+         <th>{{ __('Value', 'bulkinjection') }}</th>
+         {% if canedit %}<th>{{ __('Delete') }}</th>{% endif %}
+      </tr>
+      {% for i, d in infos %}
+         {% set sel = d.field != '' and catalogs[d.table] is defined ? d.table : (d.field == '' ? '' : d.table) %}
+         <tr class="tab_bg_1">
+            <td class="center">
+               <select name="info_table[{{ i }}]" class="form-select form-select-sm si-table" {{ canedit ? '' : 'disabled' }}>
+                  <option value="">-----</option>
+                  {% for key, c in catalogs %}<option value="{{ key }}" {{ sel == key ? 'selected' }}>{{ c.label }}</option>{% endfor %}
+               </select>
+            </td>
+            <td class="center">
+               <select name="info_field[{{ i }}]" class="form-select form-select-sm si-field" {{ canedit ? '' : 'disabled' }}>
+                  <option value="">-----</option>
+                  {% if sel and catalogs[sel] is defined %}
+                     {% for name, f in catalogs[sel].fields %}<option value="{{ name }}" {{ d.field == name ? 'selected' }}>{{ f.label }}</option>{% endfor %}
+                  {% endif %}
+               </select>
+            </td>
+            <td class="center"><input type="text" name="info_value[{{ i }}]" class="form-control form-control-sm" value="{{ d.value }}" {{ canedit ? '' : 'disabled' }}></td>
+            {% if canedit %}<td class="center">{% if d.field != '' %}<input type="checkbox" class="form-check-input" name="info_delete[{{ i }}]" value="1">{% endif %}</td>{% endif %}
+         </tr>
+      {% endfor %}
+      {% if canedit %}
+         <tr><td class="tab_bg_2 center" colspan="4"><input type="submit" name="save_infos" value="{{ __('Save') }}" class="btn btn-primary"></td></tr>
+      {% endif %}
+   </table>
+</form>
