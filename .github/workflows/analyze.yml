@@ -4,7 +4,10 @@ name: Análise do Plugin
 on:
   pull_request:
   push:
+    branches-ignore:
+      - master
   workflow_dispatch:
+  workflow_call:
 
 permissions:
   contents: read

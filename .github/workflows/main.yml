@@ -13,7 +13,14 @@ env:
   PLUGIN_NAME: bulkinjection
 
 jobs:
+  analyze:
+    uses: ./.github/workflows/analyze.yml
+    permissions:
+      contents: read
+    secrets: inherit
+
   build-release:
+    needs: analyze
     runs-on: ubuntu-latest
 
     steps:
