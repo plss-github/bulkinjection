@@ -1,0 +1,142 @@
+# .github/workflows/analyze.yml
+name: Análise do Plugin
+
+on:
+  pull_request:
+  push:
+    branches-ignore:
+      - master
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+env:
+  PLUGIN_NAME: bulkinjection
+
+concurrency:
+  group: analyze-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  analyze:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Baixar código
+        uses: actions/checkout@v4
+
+      - name: Configurar PHP
+        uses: shivammathur/setup-php@v2
+        with:
+          php-version: "8.2"
+          tools: composer
+          coverage: none
+
+      # ---------- 1. Sintaxe ----------
+      - name: Lint PHP
+        id: lint
+        run: |
+          errors=0
+          while IFS= read -r -d '' f; do
+            if ! out=$(php -l "$f" 2>&1); then
+              echo "::error file=$f::$out"
+              errors=$((errors+1))
+            fi
+          done < <(find . -name '*.php' -not -path './vendor/*' -not -path './.git/*' -print0)
+          echo "Arquivos com erro de sintaxe: $errors"
+          [ "$errors" -eq 0 ]
+
+      # ---------- 2. Padrão de código GLPI ----------
+      - name: PHPCS (GLPI coding standard)
+        id: phpcs
+        run: |
+          mkdir -p "$RUNNER_TEMP/tools" && cd "$RUNNER_TEMP/tools"
+          composer init --no-interaction --name=ci/tools >/dev/null
+          composer config --no-interaction allow-plugins.dealerdirect/phpcodesniffer-composer-installer true
+          composer require --no-interaction --quiet squizlabs/php_codesniffer glpi-project/coding-standard
+          cd "$GITHUB_WORKSPACE"
+          "$RUNNER_TEMP/tools/vendor/bin/phpcs" \
+            --standard="$RUNNER_TEMP/tools/vendor/glpi-project/coding-standard/GlpiStandard/ruleset.xml" \
+            --extensions=php --ignore=vendor,node_modules \
+            --report=summary .
+
+      # ---------- 3. Verificações de segurança ----------
+      - name: Verificações de segurança
+        id: security
+        run: |
+          fail=0
+          check() {  # $1 = descrição, $2 = regex
+            hits=$(grep -rnE --include='*.php' --exclude-dir={vendor,.git,node_modules} "$2" . || true)
+            if [ -n "$hits" ]; then
+              echo "::warning title=$1::$(echo "$hits" | head -n 20 | tr '\n' ' ')"
+              echo "### $1"; echo "$hits"
+              fail=1
+            fi
+          }
+          check "Funções perigosas"       '\b(eval|shell_exec|passthru|system|exec|proc_open|popen)\s*\('
+          check "unserialize() inseguro"  '\bunserialize\s*\('
+          check "SQL cru com variável"    '\$DB->query\s*\(\s*["'\''][^"'\'']*(\$_(GET|POST|REQUEST)|\$\w+)'
+          check "Superglobal em SQL/echo" 'echo\s+\$_(GET|POST|REQUEST)'
+          exit $fail
+
+      # ---------- 4. Estrutura do plugin ----------
+      - name: Validar estrutura
+        id: structure
+        run: |
+          fail=0
+          for f in setup.php hook.php; do
+            [ -f "$f" ] || { echo "::error::$f não encontrado"; fail=1; }
+          done
+          grep -qP "'PLUGIN_\w*_VERSION'\s*,\s*'[^']+'" setup.php \
+            || { echo "::error::Constante PLUGIN_*_VERSION não encontrada em setup.php"; fail=1; }
+          exit $fail
+
+      # ---------- Notificação ----------
+      - name: Notificar Discord
+        if: always()
+        env:
+          WEBHOOK: ${{ secrets.DISCORD_WEBHOOK_URL }}
+          LINT: ${{ steps.lint.outcome }}
+          PHPCS: ${{ steps.phpcs.outcome }}
+          SECURITY: ${{ steps.security.outcome }}
+          STRUCTURE: ${{ steps.structure.outcome }}
+          REPO: ${{ github.repository }}
+          BRANCH: ${{ github.head_ref || github.ref_name }}
+          ACTOR: ${{ github.actor }}
+          SHA: ${{ github.sha }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+          COMMIT_MSG: ${{ github.event.head_commit.message || github.event.pull_request.title }}
+        run: |
+          if [ -z "$WEBHOOK" ]; then echo "DISCORD_WEBHOOK_URL não configurado, pulando."; exit 0; fi
+
+          icon() { case "$1" in success) echo "✅";; failure) echo "❌";; skipped) echo "⏭️";; *) echo "⚠️";; esac; }
+
+          if [ "$LINT" = success ] && [ "$PHPCS" = success ] && [ "$SECURITY" = success ] && [ "$STRUCTURE" = success ]; then
+            color=3066993;  title="Análise OK — $PLUGIN_NAME"
+          elif [ "$LINT" = failure ] || [ "$STRUCTURE" = failure ] || [ "$SECURITY" = failure ]; then
+            color=15158332; title="Análise com problemas — $PLUGIN_NAME"
+          else
+            color=16776960; title="Análise com avisos — $PLUGIN_NAME"
+          fi
+
+          payload=$(jq -n \
+            --arg title "$title" --arg url "$RUN_URL" --argjson color "$color" \
+            --arg repo "$REPO" --arg branch "$BRANCH" --arg actor "$ACTOR" \
+            --arg sha "${SHA:0:7}" --arg msg "$(echo "$COMMIT_MSG" | head -n1 | cut -c1-200)" \
+            --arg lint "$(icon "$LINT") Sintaxe PHP" \
+            --arg phpcs "$(icon "$PHPCS") Padrão GLPI (PHPCS)" \
+            --arg sec "$(icon "$SECURITY") Segurança" \
+            --arg str "$(icon "$STRUCTURE") Estrutura" \
+            '{embeds:[{
+               title:$title, url:$url, color:$color,
+               description:$msg,
+               fields:[
+                 {name:"Repositório", value:$repo, inline:true},
+                 {name:"Branch", value:$branch, inline:true},
+                 {name:"Commit", value:$sha, inline:true},
+                 {name:"Autor", value:$actor, inline:true},
+                 {name:"Resultados", value:($lint+"\n"+$phpcs+"\n"+$sec+"\n"+$str)}
+               ]}]}')
+
+          curl -sS -f -H "Content-Type: application/json" -d "$payload" "$WEBHOOK"
