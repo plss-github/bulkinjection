@@ -3,19 +3,18 @@
 use GlpiPlugin\Bulkinjection\Model;
 use GlpiPlugin\Bulkinjection\ProfileTab;
 
-function plugin_bulkinjection_install(): bool
-{
-    global $DB;
+function plugin_bulkinjection_install(): bool {
+   global $DB;
 
-    $migration = new Migration(PLUGIN_BULKINJECTION_VERSION);
+   $migration = new Migration(PLUGIN_BULKINJECTION_VERSION);
 
-    $charset   = DBConnection::getDefaultCharset();
-    $collation = DBConnection::getDefaultCollation();
-    $sign      = DBConnection::getDefaultPrimaryKeySignOption();
+   $charset   = DBConnection::getDefaultCharset();
+   $collation = DBConnection::getDefaultCollation();
+   $sign      = DBConnection::getDefaultPrimaryKeySignOption();
 
-    $table = Model::getTable();
-    if (!$DB->tableExists($table)) {
-        $DB->doQuery("CREATE TABLE `$table` (
+   $table = Model::getTable();
+   if (!$DB->tableExists($table)) {
+      $DB->doQuery("CREATE TABLE `$table` (
             `id` int {$sign} NOT NULL AUTO_INCREMENT,
             `name` varchar(255) DEFAULT NULL,
             `comment` text,
@@ -44,74 +43,72 @@ function plugin_bulkinjection_install(): bool
             KEY `entities_id` (`entities_id`),
             KEY `itemtype` (`itemtype`)
         ) ENGINE=InnoDB DEFAULT CHARSET={$charset} COLLATE={$collation} ROW_FORMAT=DYNAMIC");
-    }
+   }
 
-    // Upgrade from 0.1.x: single `behavior` column -> add/update flags, plus model status.
-    if ($DB->fieldExists($table, 'behavior')) {
-        $migration->addField($table, 'behavior_add', 'bool', ['value' => 1]);
-        $migration->addField($table, 'behavior_update', 'bool', ['value' => 1]);
-        $migration->addField($table, 'step', 'tinyint', ['value' => 1]);
-        $migration->migrationOneTable($table);
-        $DB->update($table, ['behavior_update' => 0], ['behavior' => 'add']);
-        $DB->update($table, ['behavior_add' => 0], ['behavior' => 'update']);
-        $migration->dropField($table, 'behavior');
-        $migration->migrationOneTable($table);
-    }
+   // Upgrade from 0.1.x: single `behavior` column -> add/update flags, plus model status.
+   if ($DB->fieldExists($table, 'behavior')) {
+      $migration->addField($table, 'behavior_add', 'bool', ['value' => 1]);
+      $migration->addField($table, 'behavior_update', 'bool', ['value' => 1]);
+      $migration->addField($table, 'step', 'tinyint', ['value' => 1]);
+      $migration->migrationOneTable($table);
+      $DB->update($table, ['behavior_update' => 0], ['behavior' => 'add']);
+      $DB->update($table, ['behavior_add' => 0], ['behavior' => 'update']);
+      $migration->dropField($table, 'behavior');
+      $migration->migrationOneTable($table);
+   }
 
-    // Upgrade from 0.2.x: additional information, private models, port unicity, multiline option.
-    $migration->addField($table, 'infos', 'longtext');
-    $migration->addField($table, 'is_private', 'bool', ['value' => 0]);
-    $migration->addField($table, 'users_id', "int {$sign} NOT NULL DEFAULT '0'");
-    $migration->addField($table, 'port_unicity', "varchar(20) NOT NULL DEFAULT 'name'");
-    $migration->addField($table, 'replace_multiline', 'bool', ['value' => 1]);
+   // Upgrade from 0.2.x: additional information, private models, port unicity, multiline option.
+   $migration->addField($table, 'infos', 'longtext');
+   $migration->addField($table, 'is_private', 'bool', ['value' => 0]);
+   $migration->addField($table, 'users_id', "int {$sign} NOT NULL DEFAULT '0'");
+   $migration->addField($table, 'port_unicity', "varchar(20) NOT NULL DEFAULT 'name'");
+   $migration->addField($table, 'replace_multiline', 'bool', ['value' => 1]);
 
-    $migration->executeMigration();
+   $migration->executeMigration();
 
-    ProfileTab::installRights();
+   ProfileTab::installRights();
 
-    if (!is_dir(PLUGIN_BULKINJECTION_UPLOAD_DIR)) {
-        @mkdir(PLUGIN_BULKINJECTION_UPLOAD_DIR, 0770, true);
-    }
+   if (!is_dir(PLUGIN_BULKINJECTION_UPLOAD_DIR)) {
+      @mkdir(PLUGIN_BULKINJECTION_UPLOAD_DIR, 0770, true);
+   }
 
-    return true;
+   return true;
 }
 
-function plugin_bulkinjection_uninstall(): bool
-{
-    global $DB;
+function plugin_bulkinjection_uninstall(): bool {
+   global $DB;
 
-    $table = Model::getTable();
-    if ($DB->tableExists($table)) {
-        $DB->dropTable($table);
-    }
-    ProfileTab::uninstallRights();
+   $table = Model::getTable();
+   if ($DB->tableExists($table)) {
+      $DB->dropTable($table);
+   }
+   ProfileTab::uninstallRights();
 
-    if (is_dir(PLUGIN_BULKINJECTION_UPLOAD_DIR)) { // flat directory of generated files
-        foreach (scandir(PLUGIN_BULKINJECTION_UPLOAD_DIR) ?: [] as $name) {
-            $f = PLUGIN_BULKINJECTION_UPLOAD_DIR . '/' . $name;
-            if (is_file($f)) {
-                @unlink($f);
-            }
-        }
-        @rmdir(PLUGIN_BULKINJECTION_UPLOAD_DIR);
-    }
+   if (is_dir(PLUGIN_BULKINJECTION_UPLOAD_DIR)) { // flat directory of generated files
+      foreach (scandir(PLUGIN_BULKINJECTION_UPLOAD_DIR) ?: [] as $name) {
+         $f = PLUGIN_BULKINJECTION_UPLOAD_DIR . '/' . $name;
+         if (is_file($f)) {
+            @unlink($f);
+         }
+      }
+      @rmdir(PLUGIN_BULKINJECTION_UPLOAD_DIR);
+   }
 
-    return true;
+   return true;
 }
 
 /**
  * Private models are only listed for their owner (GLPI "default where" hook for plugin itemtypes).
  */
-function plugin_bulkinjection_addDefaultWhere(string $itemtype)
-{
-    if ($itemtype === Model::class) {
-        $table = Model::getTable();
-        return [
-            'OR' => [
-                $table . '.is_private' => 0,
-                $table . '.users_id'   => Session::getLoginUserID(),
-            ],
-        ];
-    }
-    return null;
+function plugin_bulkinjection_addDefaultWhere(string $itemtype) {
+   if ($itemtype === Model::class) {
+      $table = Model::getTable();
+      return [
+         'OR' => [
+            $table . '.is_private' => 0,
+            $table . '.users_id'   => Session::getLoginUserID(),
+         ],
+      ];
+   }
+   return null;
 }

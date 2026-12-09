@@ -14,14 +14,13 @@ use Plugin;
  */
 final class Populate
 {
-    private static bool $done = false;
+   private static bool $done = false;
 
-    public static function run(): void
-    {
-        if (self::$done) {
-            return;
-        }
-        self::$done = true;
-        Plugin::doHook('bulkinjection_populate');
-    }
+   public static function run(): void {
+      if (self::$done) {
+         return;
+      }
+      self::$done = true;
+      Plugin::doHook('bulkinjection_populate');
+   }
 }

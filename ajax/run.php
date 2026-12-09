@@ -17,15 +17,15 @@ $limit   = (int) ($_POST['limit'] ?? ImportRunner::BATCH_MAX_ROWS);
 
 // The job was created earlier: the entity and the model must still be usable by this user now.
 if (!Session::haveAccessToEntity((int) $job['entities_id']) || !isset(Model::getReadyModels()[(int) ($job['models_id'] ?? 0)])) {
-    echo json_encode(['fatal' => __('You have no access to this entity or model any more', 'bulkinjection')]);
-    exit;
+   echo json_encode(['fatal' => __('You have no access to this entity or model any more', 'bulkinjection')]);
+   exit;
 }
 
 $importer = new Importer($job + ['dry_run' => (bool) $job['dry_run']], $job['mapping']);
 // Validated on EVERY request: offset is client-controlled, so it can't gate the rights checks.
 if ($errors = $importer->validateSetup()) {
-    echo json_encode(['fatal' => implode("\n", $errors)]);
-    exit;
+   echo json_encode(['fatal' => implode("\n", $errors)]);
+   exit;
 }
 
 // Everything needed from the session was read: release its lock so the user's other GLPI tabs
