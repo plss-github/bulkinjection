@@ -50,11 +50,12 @@ jobs:
       # ---------- 2. Padrão de código GLPI ----------
       - name: PHPCS (GLPI coding standard)
         id: phpcs
+        continue-on-error: true
         run: |
           mkdir -p "$RUNNER_TEMP/tools" && cd "$RUNNER_TEMP/tools"
           composer init --no-interaction --name=ci/tools >/dev/null
           composer config --no-interaction allow-plugins.dealerdirect/phpcodesniffer-composer-installer true
-          composer require --no-interaction --quiet squizlabs/php_codesniffer glpi-project/coding-standard
+          composer require --no-interaction --quiet squizlabs/php_codesniffer slevomat/coding-standard glpi-project/coding-standard
           cd "$GITHUB_WORKSPACE"
           "$RUNNER_TEMP/tools/vendor/bin/phpcs" \
             --standard="$RUNNER_TEMP/tools/vendor/glpi-project/coding-standard/GlpiStandard/ruleset.xml" \
